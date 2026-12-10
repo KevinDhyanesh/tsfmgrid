@@ -23,9 +23,10 @@ python src/evaluate.py                                # writes results/metrics.c
 ## Data notes
 - If eia.gov blocks scripted downloads, save the `EIA930_BALANCE_<year>_<Jan_Jun|Jul_Dec>.csv`
   files from the Grid Monitor "Download the Data" page into `data/raw/` by hand.
-- clean.py cleans 18 candidate regions and keeps the 15 largest that have a forecast on >= 95%
-  of hours and a mean forecast bias within 10%. The list goes to `results/selected_bas.txt`.
-  On 2019 H1, FPC fails (forecast about 22% below demand every hour), so PSCO takes its place.
+- clean.py cleans 25 candidate regions and keeps the 15 largest that have a forecast on >= 95%
+  of hours and, in every year 2019-2025, a forecast bias within 10% and a forecast MAPE under 7%.
+  The list goes to `results/selected_bas.txt`. FPC fails (forecast about 22% below demand), and
+  so does CISO: from 2024 its forecast dips at midday while reported demand does not.
 - Hour alignment is checked for every region and month, not only CISO: the lag between forecast
   and demand with the highest correlation is in `results/lag_check.csv`. On 2019 H1, PJM's
   forecast was one hour late from February to June and is shifted back.

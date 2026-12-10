@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from config import (CANDIDATE_BAS, CLEAN_DIR, MAX_ABS_BIAS_PCT, MIN_PCT_BOTH, N_BAS, SELECTED_FILE, COL_BA, COL_DEMAND, COL_DEMAND_ADJ, COL_FC,
+from config import (CANDIDATE_BAS, CLEAN_DIR, MAX_ABS_BIAS_PCT, MAX_YEAR_MAPE_PCT, MIN_PCT_BOTH, N_BAS, SELECTED_FILE, COL_BA, COL_DEMAND, COL_DEMAND_ADJ, COL_FC,
                     COL_UTC, RAW_DIR, RESULTS_DIR)
 
 MAX_FILL = 3            # hours; longer gaps stay NaN
@@ -140,6 +140,10 @@ def main() -> int:
             continue
         out.to_parquet(CLEAN_DIR / f"{ba}.parquet")
         both = out["y"].notna() & out["fc"].notna()
+        full = both & (out.index.year <= 2025)
+        rel = ((out["fc"] - out["y"]) / out["y"])[full] * 100
+        yearly_bias = rel.groupby(rel.index.year).mean()
+        yearly_mape = rel.abs().groupby(rel.index.year).mean()
         summary.append(dict(
             ba=ba, start=out.index.min(), end=out.index.max(), hours=len(out),
             pct_y=100 * out["y"].notna().mean(), pct_fc=100 * out["fc"].notna().mean(),
@@ -147,16 +151,22 @@ def main() -> int:
             mean_mw=out["y"].mean(),
             fc_mape_pct=100 * ((out["fc"] - out["y"]).abs() / out["y"])[both].mean(),
             fc_bias_pct=100 * ((out["fc"] - out["y"]) / out["y"])[both].mean(),
+            worst_year_bias_pct=yearly_bias.abs().max(),
+            worst_year_mape_pct=yearly_mape.max(),
+            worst_year=int(yearly_mape.idxmax()),
         ))
     summ = pd.DataFrame(summary)
     num = summ.select_dtypes("number").columns
     summ[num] = summ[num].round(2)
-    summ["passes"] = (summ.pct_both >= MIN_PCT_BOTH) & (summ.fc_bias_pct.abs() <= MAX_ABS_BIAS_PCT)
+    summ["passes"] = ((summ.pct_both >= MIN_PCT_BOTH)
+                      & (summ.worst_year_bias_pct <= MAX_ABS_BIAS_PCT)
+                      & (summ.worst_year_mape_pct <= MAX_YEAR_MAPE_PCT))
     chosen = summ[summ.passes].sort_values("mean_mw", ascending=False).ba.head(N_BAS).tolist()
     summ["selected"] = summ.ba.isin(chosen)
     SELECTED_FILE.write_text("\n".join(chosen) + "\n")
     for _, r in summ[~summ.passes].iterrows():
-        log.append(f"- **{r.ba}**: excluded (forecast on {r.pct_both:.1f}% of hours, mean bias {r.fc_bias_pct:+.1f}%).")
+        log.append(f"- **{r.ba}**: excluded (forecast on {r.pct_both:.1f}% of hours; worst-year |bias| "
+                   f"{r.worst_year_bias_pct:.1f}%, worst-year MAPE {r.worst_year_mape_pct:.1f}% in {r.worst_year}).")
     summ.to_csv(RESULTS_DIR / "clean_summary.csv", index=False)
     pd.DataFrame(lag_rows).round(4).to_csv(RESULTS_DIR / "lag_check.csv", index=False)
 
