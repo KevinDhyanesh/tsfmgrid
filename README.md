@@ -13,11 +13,22 @@ On Google Colab: upload this folder, `!pip install -r requirements.txt`, then ru
 
 ## Run (in order)
 ```bash
-python src/download.py                                # ~1-2 GB of CSVs
-python src/clean.py                                   # check printed column names and BA list
+python src/download.py                                # ~1-2 GB of CSVs; skips files already in data/raw
+python src/clean.py                                   # data/clean/<BA>.parquet, picks the 15 regions
+python src/plot_check.py                              # results/plots/check_<BA>.png: demand vs forecast
 python src/forecast.py amazon/chronos-bolt-small      # then again with amazon/chronos-bolt-base
 python src/evaluate.py                                # writes results/metrics.csv
 ```
+
+## Data notes
+- If eia.gov blocks scripted downloads, save the `EIA930_BALANCE_<year>_<Jan_Jun|Jul_Dec>.csv`
+  files from the Grid Monitor "Download the Data" page into `data/raw/` by hand.
+- clean.py cleans 18 candidate regions and keeps the 15 largest that have a forecast on >= 95%
+  of hours and a mean forecast bias within 10%. The list goes to `results/selected_bas.txt`.
+  On 2019 H1, FPC fails (forecast about 22% below demand every hour), so PSCO takes its place.
+- Hour alignment is checked for every region and month, not only CISO: the lag between forecast
+  and demand with the highest correlation is in `results/lag_check.csv`. On 2019 H1, PJM's
+  forecast was one hour late from February to June and is shifted back.
 
 ## Things to check on the first real run
 1. clean.py: are the column names right? (EIA renames columns sometimes; edit COL_* at the top.)
