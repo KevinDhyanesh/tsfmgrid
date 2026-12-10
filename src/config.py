@@ -38,3 +38,16 @@ COL_DEMAND_ADJ = "Demand (MW) (Adjusted)"
 
 VALIDATION_YEAR = 2024
 TEST_START = "2025-01-01"
+
+# ---- Step 2: forecasting and intervals --------------------------------------
+# Day-ahead setup: forecasts for UTC day D (hours ending D 01:00 .. D+1 00:00) are
+# issued at ISSUE_HOUR_UTC on day D-1, using data up to and including that hour.
+ISSUE_HOUR_UTC = 12          # 12:00 UTC = 7-8 am Eastern, 4-5 am Pacific
+FC_START = "2023-07-01"      # first target day: H2 2023 is warm-up/calibration only
+FC_END = "2025-12-31"        # last target day
+CONTEXT_HOURS = 2048         # Chronos-Bolt context length
+QUANTILES = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]   # Chronos-Bolt's native levels
+MODELS = ["amazon/chronos-bolt-small", "amazon/chronos-bolt-base"]
+
+ALPHAS = [0.2, 0.1]          # 80% and 90% intervals
+CAL_WINDOW_HOURS = 24 * 56   # 8-week calibration window for M1-M3

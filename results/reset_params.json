@@ -1,0 +1,26 @@
+{
+  "params": {
+    "gamma": 0.005,
+    "k": 0.05,
+    "h": 20.0,
+    "short_window": 336,
+    "boost": 2.0,
+    "hold": 48
+  },
+  "tuned_on": 2024,
+  "forecasts": "dummy",
+  "sources": [
+    "official",
+    "naive"
+  ],
+  "aci_baseline": {
+    "cov_gap": 0.002875792025942588,
+    "worst_week_vs_target": -0.22621527777777778,
+    "rel_width": 0.2966177047039739
+  },
+  "result": {
+    "cov_gap": 0.008713018033949168,
+    "worst_week_vs_target": -0.2213789682539683,
+    "rel_width": 0.3205426453330997
+  }
+}
