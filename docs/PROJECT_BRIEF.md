@@ -1,4 +1,4 @@
-# Project brief (for Claude Code and for me)
+# Project brief
 
 ## Goal
 IEEE conference paper (6 pages) in ~4 weeks:

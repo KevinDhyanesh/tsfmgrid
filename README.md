@@ -1,7 +1,7 @@
 # Calibrated uncertainty bands for U.S. grid operators' day-ahead load forecasts
 
 Zero-shot Chronos-Bolt + adaptive conformal prediction on EIA-930 data.
-See CLAUDE.md for the full project brief.
+See [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) for the full project brief.
 
 ## Status (December 2026)
 - Data: EIA-930 BALANCE files 2019-2025, cleaned for 15 balancing authorities
