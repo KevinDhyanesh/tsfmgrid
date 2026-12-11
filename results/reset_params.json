@@ -11,16 +11,17 @@
   "forecasts": "dummy",
   "sources": [
     "official",
-    "naive"
+    "naive",
+    "gbm"
   ],
   "aci_baseline": {
-    "cov_gap": 0.002875792025942588,
-    "worst_week_vs_target": -0.22621527777777778,
-    "rel_width": 0.2966177047039739
+    "cov_gap": 0.0028110304602513773,
+    "worst_week_vs_target": -0.22484126984126987,
+    "rel_width": 0.30181622441820327
   },
   "result": {
-    "cov_gap": 0.008713018033949168,
-    "worst_week_vs_target": -0.2213789682539683,
-    "rel_width": 0.3205426453330997
+    "cov_gap": 0.00887586049569051,
+    "worst_week_vs_target": -0.224077380952381,
+    "rel_width": 0.3245842335222338
   }
 }

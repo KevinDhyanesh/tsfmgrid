@@ -17,6 +17,7 @@ python src/download.py                                # ~1-2 GB of CSVs; skips f
 python src/clean.py                                   # data/clean/<BA>.parquet, picks the 15 regions
 python src/plot_check.py                              # results/plots/check_<BA>.png: demand vs forecast
 python src/forecast.py amazon/chronos-bolt-small      # then again with amazon/chronos-bolt-base (GPU: see below)
+python src/gbm.py                                     # from-scratch LightGBM baseline (CPU, ~30 s)
 python src/tune.py amazon/chronos-bolt-small          # tunes Reset-ACI on 2024 only -> results/reset_params.json
 python src/intervals.py amazon/chronos-bolt-small     # bands for every region/source/method -> results/intervals/
 python src/evaluate.py                                # writes results/metrics.csv (Step 3)
@@ -33,7 +34,8 @@ It takes a zip of `src/`, `requirements.txt`, `results/selected_bas.txt` and the
   on D-1 from data up to that hour (36-step horizon, last 24 kept). Target days run 2023-07-01 to
   2025-12-31: H2 2023 warms up the calibration window, 2024 is validation, 2025 is test.
 - Sources: `official`, `naive` (same hour a week earlier), `A` (Chronos on demand, median = point),
-  `B` (official + Chronos forecast of the official error).
+  `B` (official + Chronos forecast of the official error), `gbm` (LightGBM per region trained from
+  scratch on 2019 to June 2023 with demand lags and calendar features, no weather; see src/gbm.py).
 - Bands (conformal.py) are fixed at issue time and calibrate the upper and lower side separately
   on signed residuals, so a biased forecast gets an asymmetric band. M0 = Chronos q10/q90 (80% only:
   Bolt's quantiles stop at 0.1/0.9). M1 = 8-week rolling split conformal. M2 = ACI with hourly

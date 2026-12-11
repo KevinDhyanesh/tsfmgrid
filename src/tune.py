@@ -23,7 +23,7 @@ import pandas as pd
 from config import ALPHAS, CAL_WINDOW_HOURS, RESULTS_DIR, VALIDATION_YEAR, selected_bas
 from conformal import RESET_DEFAULT, conformal_bands
 from forecast import model_tag
-from intervals import PARAMS_FILE, SOURCES, hours
+from intervals import PARAMS_FILE, SOURCES, available, hours, load_forecasts
 
 GRID = dict(h=[10, 20, 40, 80], k=[0.05, 0.1, 0.2], boost=[1.0, 2.0, 4.0], short_window=[168, 336])
 TOL = 0.01
@@ -33,7 +33,7 @@ MAX_WIDTH_RATIO = 1.10
 def load(tag: str) -> dict:
     data = {}
     for ba in selected_bas():
-        f = pd.read_parquet(RESULTS_DIR / "forecasts" / tag / f"{ba}.parquet")
+        f = load_forecasts(tag, ba)
         f = f[f.index.year <= VALIDATION_YEAR]            # never touch the test period
         data[ba] = f
     return data
@@ -68,7 +68,10 @@ def main() -> int:
         sys.exit(__doc__)
     tag = model_tag(sys.argv[1])
     data = load(tag)
-    sources = dict(SOURCES) if tag != "dummy" else {k: SOURCES[k] for k in ("official", "naive")}
+    sources = available(next(iter(data.values())))
+    if tag == "dummy":   # the stand-in model's A/B columns are not real forecasts
+        sources = {k: v for k, v in sources.items() if k not in ("A", "B")}
+    print(f"tuning on sources: {list(sources)}")
     base = score(data, sources, "aci", RESET_DEFAULT)
     print(f"M2 (ACI) on {VALIDATION_YEAR}: {base}")
 

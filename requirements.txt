@@ -7,3 +7,4 @@ scipy
 matplotlib
 requests
 tqdm
+lightgbm
