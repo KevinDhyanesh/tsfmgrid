@@ -1,0 +1,29 @@
+{
+  "params": {
+    "gamma": 0.005,
+    "k": 0.2,
+    "h": 20.0,
+    "short_window": 336,
+    "boost": 2.0,
+    "hold": 48
+  },
+  "tuned_on": 2024,
+  "forecasts": "chronos-bolt-small",
+  "sources": [
+    "official",
+    "naive",
+    "A",
+    "B",
+    "gbm"
+  ],
+  "aci_baseline": {
+    "cov_gap": 0.0027526723265250018,
+    "worst_week_vs_target": -0.22247817460317465,
+    "rel_width": 0.2653433590810626
+  },
+  "result": {
+    "cov_gap": 0.004351703519949243,
+    "worst_week_vs_target": -0.22113690476190478,
+    "rel_width": 0.2726998125335338
+  }
+}
