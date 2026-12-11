@@ -3,6 +3,20 @@
 Zero-shot Chronos-Bolt + adaptive conformal prediction on EIA-930 data.
 See CLAUDE.md for the full project brief.
 
+## Status (December 2026)
+- Data: EIA-930 BALANCE files 2019-2025, cleaned for 15 balancing authorities
+  (PJM, MISO, ERCO, SOCO, TVA, NYIS, FPL, ISNE, DUK, CPLE, BPAT, PACE, SCEG, AECI, TEC).
+- Forecast sources: official BA day-ahead forecast, seasonal naive, Chronos-Bolt (small and base)
+  on demand (A), hybrid official + Chronos forecast of the official error (B), and a from-scratch
+  LightGBM baseline.
+- Interval methods: raw Chronos quantiles (M0), split conformal (M1), ACI (M2), Reset-ACI (M3).
+- Findings so far on the 2025 test year: the hybrid B cuts MAPE from 2.88% (official) to 2.29%
+  with narrower calibrated bands. Every calibration method holds its average coverage but drops
+  to about 52% in the worst week (80% target). Reset-ACI does **not** beat plain ACI on worst-week
+  coverage (33 wins, 53 losses, p = 0.06) and is reported as a negative result.
+- Per-region tables: `results/summary_chronos-bolt-small.csv` and `results/summary_chronos-bolt-base.csv`.
+- Still to do: `src/evaluate.py` (full metrics table and Wilcoxon tests) and the paper.
+
 ## Setup
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
@@ -20,7 +34,8 @@ python src/forecast.py amazon/chronos-bolt-small      # then again with amazon/c
 python src/gbm.py                                     # from-scratch LightGBM baseline (CPU, ~30 s)
 python src/tune.py amazon/chronos-bolt-small          # tunes Reset-ACI on 2024 only -> results/reset_params.json
 python src/intervals.py amazon/chronos-bolt-small     # bands for every region/source/method -> results/intervals/
-python src/evaluate.py                                # writes results/metrics.csv (Step 3)
+python src/summary.py amazon/chronos-bolt-small       # 2025 per-region coverage, width, shortfall
+python src/evaluate.py                                # results/metrics.csv (Step 3, not written yet)
 ```
 
 ## Running Chronos on Colab
@@ -54,15 +69,12 @@ It takes a zip of `src/`, `requirements.txt`, `results/selected_bas.txt` and the
   and demand with the highest correlation is in `results/lag_check.csv`. On 2019 H1, PJM's
   forecast was one hour late from February to June and is shifted back.
 
-## Things to check on the first real run
-1. clean.py: are the column names right? (EIA renames columns sometimes; edit COL_* at the top.)
-2. clean.py: is every BA in the BAS list present? Swap out any that are missing or messy.
-3. results/data_corrections.md: read it. Verify the CISO one-hour shift on a plot
-   (official forecast and demand peaks should line up after the fix).
-4. Reset-ACI settings: `results/reset_params.json` currently holds a setting tuned on the official
-   and naive forecasts only. Rerun tune.py once the Chronos forecasts exist.
+## Data files
+Raw EIA-930 CSVs, cleaned parquet files and forecast files are not in this repository
+(`data/` and `results/forecasts/` are gitignored). Run download.py and clean.py to rebuild them.
 
-## What is tested already
+## What is tested
 download/clean ran on all 14 real files. conformal.py has a synthetic heatwave test
-(`python src/conformal.py`). forecast/tune/intervals ran end to end on real data with the
-`dummy` model; the Chronos models themselves have not been run yet (no GPU or Hugging Face here).
+(`python src/conformal.py`). Chronos-Bolt small and base were run on a Colab T4 GPU through the
+notebook, and Reset-ACI was retuned on 2024 with all five sources (`results/reset_params.json`).
+`python src/forecast.py dummy` runs the pipeline end to end without a GPU.
