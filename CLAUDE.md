@@ -23,6 +23,14 @@ Conformal Prediction."
   - M3 Reset-ACI (ours): ACI + CUSUM shift detector; on alarm, keep only recent
     scores and use a larger step size for 48 h.
 
+## Framing after the first results (2026-12-11, decided by KEV)
+Reset-ACI (M3) did not beat ACI (M2) on worst-week coverage in 2025 (33 wins, 53 losses), and a
+bounded local-ACI variant (M4) was dominated on 2024 (results/variant_check_2024.md). The paper's
+headline is now (1) the zero-shot hybrid: Chronos forecasting the official forecast's error cuts
+2025 MAPE from 2.88% to 2.29% with narrower calibrated bands, and (2) the finding that every
+calibration method holds on average but drops to about 52% coverage (80% target) in the worst
+week. M3 stays in the comparison as a reported negative result.
+
 ## Rules
 - No data leakage: test period = 2025-01-01 onward. Chronos-Bolt was trained on the UCI
   Electricity dataset, never on EIA-930 2025+ data. 2024 = validation (tune thresholds there only).

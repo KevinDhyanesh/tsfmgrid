@@ -16,6 +16,10 @@ so a biased forecast gets an asymmetric band.
     M3  Reset-ACI (ours): M2 plus a CUSUM on the two-sided miss rate. On alarm, for
         `hold` hours the window shrinks to the last `short_window` residuals and gamma
         is multiplied by `boost`.
+    M4  Local ACI (variant tried after M3 did not beat M2): ACI on residuals that are
+        re-centred and re-scaled by the mean and mean-absolute deviation of the last
+        `local_hours` residuals known at issue time. The band for day D is
+        point + mu_D + sigma_D * Q(score), so it follows multi-day error regimes.
 """
 from dataclasses import dataclass
 
@@ -30,6 +34,8 @@ class ResetParams:
     short_window: int = 24 * 7    # residuals kept after an alarm
     boost: float = 4.0            # gamma multiplier after an alarm
     hold: int = 48                # hours the reset lasts
+    local_hours: int = 48         # "local" method: recent hours used for the centre/scale
+    center: bool = True           # "local" method: subtract the recent mean residual
 
 
 RESET_DEFAULT = ResetParams()
@@ -52,7 +58,7 @@ def conformal_bands(times: np.ndarray, issue: np.ndarray, y: np.ndarray, point: 
 
     times, issue : int64 hour stamps (any monotone unit) of the target hour and its issue time;
                    rows sorted by time, with all hours of one target day sharing an issue time.
-    method       : "split" (M1), "aci" (M2) or "reset" (M3).
+    method       : "split" (M1), "aci" (M2), "reset" (M3) or "local" (M4).
     Returns lower, upper and a dict with diagnostics (alarm times, alpha paths).
     """
     n = len(y)
@@ -68,6 +74,9 @@ def conformal_bands(times: np.ndarray, issue: np.ndarray, y: np.ndarray, point: 
 
     # residuals become usable in time order; pointer into the sorted series
     resid_buf: list[float] = []
+    raw_buf: list[float] = []  # raw residuals (for the local centre/scale)
+    mu_row = np.zeros(n)
+    sd_row = np.ones(n)
     used = 0                   # rows whose outcome has been folded into the state
 
     starts = np.flatnonzero(np.r_[True, issue[1:] != issue[:-1]])
@@ -91,7 +100,8 @@ def conformal_bands(times: np.ndarray, issue: np.ndarray, y: np.ndarray, point: 
                             s = 0.0
                     a_up += g * (alpha / 2 - miss_up)
                     a_lo += g * (alpha / 2 - miss_lo)
-                resid_buf.append(r[used])
+                raw_buf.append(r[used])
+                resid_buf.append((r[used] - mu_row[used]) / sd_row[used] if method == "local" else r[used])
             used += 1
         w = window
         if method == "reset" and t_issue <= reset_until:
@@ -99,8 +109,16 @@ def conformal_bands(times: np.ndarray, issue: np.ndarray, y: np.ndarray, point: 
         recent = np.asarray(resid_buf[-w:])
         if len(recent) < 24:
             continue
-        upper[a:b] = point[a:b] + _qlevel(recent, 1 - a_up)
-        lower[a:b] = point[a:b] + _qlevel(recent, a_lo)
+        mu, sd = 0.0, 1.0
+        if method == "local":
+            loc = np.asarray(raw_buf[-params.local_hours:])
+            mu = float(loc.mean()) if params.center else 0.0
+            sd = max(float(np.abs(loc - mu).mean()), 1e-6)
+            if len(raw_buf) >= w and np.mean(np.abs(raw_buf[-w:])) > 0:   # floor at 20% of window scale
+                sd = max(sd, 0.2 * float(np.mean(np.abs(raw_buf[-w:]))))
+            mu_row[a:b], sd_row[a:b] = mu, sd
+        upper[a:b] = point[a:b] + mu + sd * _qlevel(recent, 1 - a_up)
+        lower[a:b] = point[a:b] + mu + sd * _qlevel(recent, a_lo)
         path.append((t_issue, a_up, a_lo))
     return lower, upper, {"alarms": alarms, "alpha_path": path}
 
@@ -122,7 +140,7 @@ def _synthetic_test() -> None:
     point = 10 * np.sin(2 * np.pi * t / 24)
     test = t > 100 * 24
     heat = (t > 250 * 24) & (t < 280 * 24)
-    for m in ["split", "aci", "reset"]:
+    for m in ["split", "aci", "reset", "local"]:
         lo, hi, info = conformal_bands(t, issue, y, point, alpha, 24 * 56, m)
         cov = (y >= lo) & (y <= hi)
         print(f"{m:6s} coverage {cov[test].mean():.3f}  heatwave {cov[heat].mean():.3f}  "
