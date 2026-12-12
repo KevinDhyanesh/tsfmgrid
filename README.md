@@ -10,12 +10,13 @@ See [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) for the full project brief.
   on demand (A), hybrid official + Chronos forecast of the official error (B), and a from-scratch
   LightGBM baseline.
 - Interval methods: raw Chronos quantiles (M0), split conformal (M1), ACI (M2), Reset-ACI (M3).
-- Findings so far on the 2025 test year: the hybrid B cuts MAPE from 2.88% (official) to 2.29%
-  with narrower calibrated bands. Every calibration method holds its average coverage but drops
-  to about 52% in the worst week (80% target). Reset-ACI does **not** beat plain ACI on worst-week
-  coverage (33 wins, 53 losses, p = 0.06) and is reported as a negative result.
-- Per-region tables: `results/summary_chronos-bolt-small.csv` and `results/summary_chronos-bolt-base.csv`.
-- Still to do: `src/evaluate.py` (full metrics table and Wilcoxon tests) and the paper.
+- Findings on the 2025 test year: see [docs/RESULTS.md](docs/RESULTS.md). In short, the hybrid
+  cuts point error by about a fifth, but its calibrated bands are not reliably narrower; ACI fixes
+  coverage in peak-demand weeks but the worst week still falls to about 55% (80% target); Reset-ACI
+  is no better than ACI.
+- Full metrics, tests and figures: `results/metrics_*.csv`, `results/tests_*.csv`,
+  `results/figures/`, `results/table_main.tex`.
+- Still to do: the paper.
 
 ## Setup
 ```bash
@@ -35,7 +36,8 @@ python src/gbm.py                                     # from-scratch LightGBM ba
 python src/tune.py amazon/chronos-bolt-small          # tunes Reset-ACI on 2024 only -> results/reset_params.json
 python src/intervals.py amazon/chronos-bolt-small     # bands for every region/source/method -> results/intervals/
 python src/summary.py amazon/chronos-bolt-small       # 2025 per-region coverage, width, shortfall
-python src/evaluate.py                                # results/metrics.csv (Step 3, not written yet)
+python src/evaluate.py amazon/chronos-bolt-small      # metrics, point accuracy, Wilcoxon tests
+python src/figures.py amazon/chronos-bolt-small       # paper figures + results/table_main.tex
 ```
 
 ## Running Chronos on Colab
