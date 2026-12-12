@@ -18,6 +18,118 @@ See [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) for the full project brief.
   `results/figures/`, `results/table_main.tex`.
 - Still to do: the paper.
 
+## Results (2025 test year)
+
+15 balancing authorities, forecasts issued at 12:00 UTC the day before, Chronos-Bolt small (bolt-base agrees, see `results/*_chronos-bolt-base.csv`). Reset-ACI tuned on 2024 only. *Extreme weeks* = each region's 5 highest-peak-demand weeks of 2025. Tests are paired Wilcoxon signed-rank tests across the 15 regions. Plain-language summary: [docs/RESULTS.md](docs/RESULTS.md).
+
+### Point forecast accuracy (mean of 15 regions)
+
+| Source | MAPE % | MASE | MAE (MW) | MAE in extreme weeks (MW) | MAPE % (bolt-base) |
+|---|---|---|---|---|---|
+| Hybrid (official + Chronos on its error) | 2.29 | 0.255 | 450 | 555 | 2.31 |
+| Official BA forecast | 2.88 | 0.325 | 597 | 772 | 2.88 |
+| Chronos-Bolt on demand | 6.46 | 0.679 | 1,338 | 1,833 | 6.44 |
+| LightGBM (from scratch) | 6.75 | 0.725 | 1,461 | 2,117 | 6.75 |
+| Seasonal naive | 10.76 | 1.131 | 2,271 | 3,095 | 10.76 |
+
+![MASE per region](results/figures/fig1_mase.png)
+
+### MAPE % by region
+
+| Region | Hybrid | Official | Chronos | LightGBM | Naive |
+|---|---|---|---|---|---|
+| SOCO | **0.39** | 1.22 | 6.49 | 6.67 | 11.37 |
+| AECI | 1.59 | **1.55** | 10.40 | 10.98 | 18.36 |
+| BPAT | **1.96** | 2.01 | 3.32 | 3.60 | 5.64 |
+| TVA | **2.18** | 2.31 | 7.42 | 7.23 | 12.75 |
+| MISO | **1.44** | 2.37 | 4.12 | 3.90 | 7.54 |
+| ERCO | **2.21** | 2.46 | 4.91 | 6.96 | 8.68 |
+| PJM | **1.77** | 2.47 | 5.14 | 5.39 | 8.45 |
+| ISNE | **1.80** | 2.52 | 7.75 | 8.09 | 11.61 |
+| DUK | **2.56** | 2.57 | 7.64 | 7.64 | 12.73 |
+| NYIS | **1.85** | 2.70 | 5.72 | 5.72 | 8.69 |
+| FPL | **2.21** | 3.19 | 5.60 | 6.44 | 9.96 |
+| PACE | **2.81** | 4.11 | 3.62 | 3.90 | 5.58 |
+| CPLE | **4.21** | 4.28 | 10.00 | 9.72 | 15.44 |
+| TEC | **3.91** | 4.53 | 6.90 | 7.24 | 11.44 |
+| SCEG | **3.39** | 4.88 | 7.88 | 7.83 | 13.24 |
+
+Bold = best source in that region.
+
+### Calibrated bands (mean of 15 regions)
+
+**80% target**
+
+| Source | Method | Coverage | Normal weeks | Extreme weeks | Worst week | Width (% of demand) | Shortfall (GWh) |
+|---|---|---|---|---|---|---|---|
+| Official | Split conformal | 0.788 | 0.794 | 0.739 | 0.396 | 8.1 | 332 |
+| Official | ACI | 0.800 | 0.801 | 0.795 | 0.556 | 9.3 | 287 |
+| Official | Reset-ACI | 0.802 | 0.802 | 0.799 | 0.549 | 9.4 | 284 |
+| Hybrid | Raw quantiles | 0.793 | 0.796 | 0.764 | 0.532 | 7.2 | 289 |
+| Hybrid | Split conformal | 0.792 | 0.796 | 0.750 | 0.438 | 7.5 | 343 |
+| Hybrid | ACI | 0.800 | 0.800 | 0.794 | 0.535 | 8.9 | 307 |
+| Hybrid | Reset-ACI | 0.800 | 0.801 | 0.795 | 0.549 | 9.0 | 305 |
+| Chronos | Raw quantiles | 0.739 | 0.747 | 0.661 | 0.417 | 17.9 | 1,259 |
+| Chronos | ACI | 0.799 | 0.802 | 0.770 | 0.505 | 26.3 | 1,052 |
+| Chronos | Reset-ACI | 0.803 | 0.806 | 0.768 | 0.501 | 27.1 | 1,048 |
+| LightGBM | ACI | 0.798 | 0.802 | 0.756 | 0.529 | 27.3 | 1,071 |
+| Naive | ACI | 0.800 | 0.802 | 0.782 | 0.502 | 42.9 | 1,297 |
+
+**90% target**
+
+| Source | Method | Coverage | Normal weeks | Extreme weeks | Worst week | Width (% of demand) | Shortfall (GWh) |
+|---|---|---|---|---|---|---|---|
+| Official | Split conformal | 0.887 | 0.890 | 0.859 | 0.554 | 11.1 | 178 |
+| Official | ACI | 0.900 | 0.900 | 0.899 | 0.696 | 13.3 | 135 |
+| Official | Reset-ACI | 0.901 | 0.901 | 0.900 | 0.691 | 13.4 | 131 |
+| Hybrid | Split conformal | 0.891 | 0.894 | 0.859 | 0.572 | 10.6 | 187 |
+| Hybrid | ACI | 0.900 | 0.901 | 0.892 | 0.673 | 13.5 | 152 |
+| Hybrid | Reset-ACI | 0.900 | 0.901 | 0.892 | 0.681 | 13.6 | 152 |
+| Chronos | ACI | 0.898 | 0.901 | 0.872 | 0.636 | 37.9 | 519 |
+| Chronos | Reset-ACI | 0.900 | 0.903 | 0.874 | 0.637 | 38.7 | 511 |
+| LightGBM | ACI | 0.899 | 0.902 | 0.867 | 0.673 | 38.4 | 536 |
+| Naive | ACI | 0.900 | 0.901 | 0.892 | 0.659 | 59.2 | 606 |
+
+Shortfall = total demand above the upper band, summed over the year (reserve that would have been missing).
+
+![Coverage vs width](results/figures/fig2_coverage_width_80.png)
+
+![Weekly coverage](results/figures/fig3_weekly_coverage_80.png)
+
+### Significance tests (Wilcoxon, 15 regions)
+
+| Comparison (A vs B) | Metric | Median A | Median B | A better in | p-value |
+|---|---|---|---|---|---|
+| hybrid vs official | MASE | 0.243 | 0.317 | 13/15 | 0.0004 |
+| Chronos vs official | MASE | 0.681 | 0.317 | 1/15 | 0.0001 |
+| LightGBM vs Chronos | MASE | 0.718 | 0.681 | 2/15 | 0.0015 |
+| hybrid vs official | MAE in extreme weeks | 420.543 | 402.318 | 12/15 | 0.0026 |
+| 80%: hybrid+ACI vs official+ACI | width | 8.413 | 8.251 | 9/15 | 0.1205 |
+| 80%: hybrid+ACI vs official+ACI | reserve shortfall (MWh) | 243,940 | 226,190 | 7/15 | 0.2293 |
+| 80%: ACI vs split (official) | worst week | 0.565 | 0.429 | 14/15 | 0.0008 |
+| 80%: Reset-ACI vs ACI (official) | worst week | 0.548 | 0.565 | 3/15 | 0.5281 |
+| 80%: Reset-ACI vs ACI (hybrid) | worst week | 0.565 | 0.571 | 2/15 | 1.0000 |
+| 80%: ACI vs split (official) | extreme-week coverage | 0.793 | 0.740 | 12/15 | 0.0038 |
+| 90%: hybrid+ACI vs official+ACI | width | 12.270 | 12.028 | 6/15 | 0.4887 |
+| 90%: hybrid+ACI vs official+ACI | reserve shortfall (MWh) | 108,595 | 110,331 | 3/15 | 0.0181 |
+| 90%: ACI vs split (official) | worst week | 0.702 | 0.601 | 15/15 | 0.0001 |
+| 90%: Reset-ACI vs ACI (official) | worst week | 0.696 | 0.702 | 2/15 | 0.6803 |
+| 90%: Reset-ACI vs ACI (hybrid) | worst week | 0.714 | 0.714 | 2/15 | 0.7865 |
+| 90%: ACI vs split (official) | extreme-week coverage | 0.895 | 0.868 | 12/15 | 0.0026 |
+| 80%: hybrid raw quantiles vs hybrid+ACI | coverage | 0.793 | 0.799 | 3/15 | 0.0479 |
+
+### What the results say
+
+1. **The hybrid is the most accurate forecast.** Chronos forecasting the official forecast's error cuts MASE from 0.325 to 0.255 (better in 13 of 15 regions, p = 0.0004), and it also wins in peak-demand weeks (12/15, p = 0.003).
+2. **Better points do not give narrower calibrated bands.** Hybrid + ACI is not significantly narrower than official + ACI (p = 0.12 at 80%) and does not lower reserve shortfall.
+3. **Adaptive calibration matters.** ACI beats split conformal on worst-week coverage by about 12 points (14/15, p = 0.0008) and holds 79.5% coverage in peak-demand weeks.
+4. **The worst week still breaks.** Every method falls to about 55% coverage in its worst week (80% target); those weeks are not the peak-demand weeks.
+5. **Reset-ACI is no better than ACI** (p > 0.5); a local variant tried on 2024 was also dominated (`results/variant_check_2024.md`).
+6. **Chronos alone and a from-scratch LightGBM** beat seasonal naive but are far behind the operators' own forecasts.
+
+![Example week](results/figures/fig4_example_ERCO.png)
+
+
 ## Setup
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
