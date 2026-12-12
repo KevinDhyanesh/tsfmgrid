@@ -1,0 +1,29 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Source & Method & Cov. & Normal & Extreme & Worst wk & Width \% \\
+\midrule
+\multicolumn{7}{l}{\emph{80\% target}} \\
+Official & Split CP & 0.788 & 0.794 & 0.739 & 0.396 & 8.1 \\
+Official & ACI & 0.800 & 0.801 & 0.795 & 0.556 & 9.3 \\
+Official & Reset-ACI & 0.802 & 0.802 & 0.799 & 0.549 & 9.4 \\
+Hybrid & Raw quantiles & 0.793 & 0.796 & 0.764 & 0.532 & 7.2 \\
+Hybrid & Split CP & 0.792 & 0.796 & 0.750 & 0.438 & 7.5 \\
+Hybrid & ACI & 0.800 & 0.800 & 0.794 & 0.535 & 8.9 \\
+Hybrid & Reset-ACI & 0.800 & 0.801 & 0.795 & 0.549 & 9.0 \\
+Chronos & Raw quantiles & 0.739 & 0.747 & 0.661 & 0.417 & 17.9 \\
+Chronos & ACI & 0.799 & 0.802 & 0.770 & 0.505 & 26.3 \\
+LightGBM & ACI & 0.798 & 0.802 & 0.756 & 0.529 & 27.3 \\
+Seasonal naive & ACI & 0.800 & 0.802 & 0.782 & 0.502 & 42.9 \\
+\midrule
+\multicolumn{7}{l}{\emph{90\% target}} \\
+Official & Split CP & 0.887 & 0.890 & 0.859 & 0.554 & 11.1 \\
+Official & ACI & 0.900 & 0.900 & 0.899 & 0.696 & 13.3 \\
+Official & Reset-ACI & 0.901 & 0.901 & 0.900 & 0.691 & 13.4 \\
+Hybrid & Split CP & 0.891 & 0.894 & 0.859 & 0.572 & 10.6 \\
+Hybrid & ACI & 0.900 & 0.901 & 0.892 & 0.673 & 13.5 \\
+Hybrid & Reset-ACI & 0.900 & 0.901 & 0.892 & 0.681 & 13.6 \\
+Chronos & ACI & 0.898 & 0.901 & 0.872 & 0.636 & 37.9 \\
+LightGBM & ACI & 0.899 & 0.902 & 0.867 & 0.673 & 38.4 \\
+Seasonal naive & ACI & 0.900 & 0.901 & 0.892 & 0.659 & 59.2 \\
+\bottomrule
+\end{tabular}
