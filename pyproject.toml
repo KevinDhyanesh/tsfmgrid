@@ -1,0 +1,13 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+# E731/B023: the small inline lambdas are called inside their own loop iteration.
+# B905: zip() strictness is not needed for the fixed-length pairs used here.
+ignore = ["E501", "E731", "B023", "B905", "B007"]

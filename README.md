@@ -1,5 +1,8 @@
 # Calibrated uncertainty bands for U.S. grid operators' day-ahead load forecasts
 
+[![tests](https://github.com/KevinDhyanesh/tsfmgrid/actions/workflows/ci.yml/badge.svg)](https://github.com/KevinDhyanesh/tsfmgrid/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Zero-shot Chronos-Bolt + adaptive conformal prediction on EIA-930 data.
 See [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) for the full project brief.
 
@@ -192,3 +195,17 @@ download/clean ran on all 14 real files. conformal.py has a synthetic heatwave t
 (`python src/conformal.py`). Chronos-Bolt small and base were run on a Colab T4 GPU through the
 notebook, and Reset-ACI was retuned on 2024 with all five sources (`results/reset_params.json`).
 `python src/forecast.py dummy` runs the pipeline end to end without a GPU.
+
+Unit tests in `tests/` cover the conformal bands (coverage on stationary noise, no look-ahead
+past the issue time, asymmetric bands for a biased forecast, Reset-ACI alarms on a level shift),
+forecast context windows and the extreme-week labelling. They need no GPU, model or data files
+and run on every push and pull request (GitHub Actions):
+```bash
+pip install -r requirements-dev.txt
+pytest          # unit tests
+ruff check src tests
+```
+
+## License
+Code is released under the [MIT License](LICENSE). EIA-930 data are published by the U.S.
+Energy Information Administration and are not included here.

@@ -6,3 +6,5 @@ data/
 results/plots/
 results/forecasts/
 results/intervals/
+.pytest_cache/
+.ruff_cache/

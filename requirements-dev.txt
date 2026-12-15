@@ -1,0 +1,7 @@
+# Light set for tests and lint (no torch / Chronos needed)
+numpy
+pandas
+scipy
+pyarrow
+pytest
+ruff
