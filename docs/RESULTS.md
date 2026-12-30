@@ -43,6 +43,22 @@ Tests are paired Wilcoxon signed-rank tests across the 15 regions (`results/test
   hybrid: 2/15, p = 1.0). A local variant tried on 2024 was also dominated
   (`results/variant_check_2024.md`).
 
+## 4. Extra checks
+From `src/extra_checks.py`; full output in `results/extra_checks_chronos-bolt-small.txt`.
+
+- **Much of the hybrid's gain is simple bias correction.** Adding the average error at the same
+  hour over the last 8 days to the official forecast already gives MAPE 2.39% and MASE 0.268. The
+  hybrid (2.29%, 0.255) is better in all 15 regions (p < 0.001), but by a small margin.
+- **ACI coverage is uneven through the day.** The 80% bands cover 85-89% of hours at 05:00-10:00 UTC
+  (overnight in the U.S.) but only 68-75% at 18:00-23:00 UTC (afternoon).
+- **SOCO does not drive the result.** Without it the hybrid still beats official in 12 of 14 regions
+  (MASE 0.270 vs 0.339, p < 0.001).
+- **Worst weeks are rarely peak-demand weeks:** 3 of 30 region and source pairs.
+- **The main results survive Holm correction** over all 17 tests: hybrid vs official MASE (0.006) and
+  ACI vs split worst week (0.011 at 80%, 0.001 at 90%). The hybrid's higher shortfall at 90% does not (0.16).
+- **Assumption:** the official forecast is taken to be available at the 12:00 UTC issue time the day before.
+  The data do not confirm when each operator submitted it.
+
 ## Figures and table
 - `results/figures/fig1_mase.pdf`: MASE per region and source.
 - `results/figures/fig2_coverage_width_80.pdf`: coverage (all weeks, worst week) vs width.

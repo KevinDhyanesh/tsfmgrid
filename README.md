@@ -129,6 +129,9 @@ Shortfall = total demand above the upper band, summed over the year (reserve tha
 4. **The worst week still breaks.** Every method falls to about 55% coverage in its worst week (80% target); those weeks are not the peak-demand weeks.
 5. **Reset-ACI is no better than ACI** (p > 0.5); a local variant tried on 2024 was also dominated (`results/variant_check_2024.md`).
 6. **Chronos alone and a from-scratch LightGBM** beat seasonal naive but are far behind the operators' own forecasts.
+7. **Extra checks:** a simple average of recent errors gets most of the hybrid's gain (MAPE 2.39% vs 2.29%),
+   and ACI's 80% bands cover less in the U.S. afternoon (68-75%) than overnight (85-89%).
+   See [docs/RESULTS.md](docs/RESULTS.md#4-extra-checks).
 
 ![Example week](results/figures/fig4_example_ERCO.png)
 
@@ -153,6 +156,7 @@ python src/intervals.py amazon/chronos-bolt-small     # bands for every region/s
 python src/summary.py amazon/chronos-bolt-small       # 2025 per-region coverage, width, shortfall
 python src/evaluate.py amazon/chronos-bolt-small      # metrics, point accuracy, Wilcoxon tests
 python src/figures.py amazon/chronos-bolt-small       # paper figures + results/table_main.tex
+python src/extra_checks.py > results/extra_checks_chronos-bolt-small.txt   # simple baseline, coverage by hour, Holm
 ```
 
 ## Running Chronos on Colab
